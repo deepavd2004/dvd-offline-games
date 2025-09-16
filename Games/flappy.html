@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flappy Bird Plus</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #70c5ce;
+      margin: 0;
+    }
+    canvas {
+      background: linear-gradient(#87CEEB, #fff);
+      border: 3px solid #000;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="400" height="500"></canvas>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let gameState = "start"; // start, play, gameover
+    let score = 0;
+    let highScore = 0;
+    let frame = 0;
+
+    let bird = {
+      x: 50, y: 200, width: 20, height: 20,
+      gravity: 0.8, lift: -12, velocity: 0,
+      shield: false
+    };
+
+    let pipes = [];
+    let coins = [];
+    let powerUps = [];
+
+    function resetGame() {
+      score = 0;
+      frame = 0;
+      pipes = [];
+      coins = [];
+      powerUps = [];
+      bird.y = 200;
+      bird.velocity = 0;
+      bird.shield = false;
+      gameState = "play";
+    }
+
+    function drawBird() {
+      ctx.fillStyle = bird.shield ? "cyan" : "yellow";
+      ctx.beginPath();
+      ctx.arc(bird.x + bird.width/2, bird.y + bird.height/2, bird.width/2, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    function updateBird() {
+      bird.velocity += bird.gravity;
+      bird.y += bird.velocity;
+
+      if (bird.y + bird.height > canvas.height) {
+        bird.y = canvas.height - bird.height;
+        bird.velocity = 0;
+      }
+      if (bird.y < 0) bird.y = 0;
+    }
+
+    function drawPipes() {
+      ctx.fillStyle = "green";
+      for (let pipe of pipes) {
+        ctx.fillRect(pipe.x, 0, pipe.width, pipe.top);
+        ctx.fillRect(pipe.x, canvas.height - pipe.bottom, pipe.width, pipe.bottom);
+      }
+    }
+
+    function updatePipes() {
+      if (frame % 120 === 0) {
+        let top = Math.random() * (canvas.height / 2);
+        let bottom = canvas.height - top - 140;
+        pipes.push({ x: canvas.width, width: 40, top, bottom });
+      }
+
+      for (let i = pipes.length - 1; i >= 0; i--) {
+        let pipe = pipes[i];
+        pipe.x -= 2 + Math.floor(score / 10);
+
+        if (bird.x < pipe.x + pipe.width &&
+            bird.x + bird.width > pipe.x &&
+            (bird.y < pipe.top || bird.y + bird.height > canvas.height - pipe.bottom)) {
+          if (!bird.shield) {
+            gameState = "gameover";
+            highScore = Math.max(highScore, score);
+          } else {
+            bird.shield = false;
+          }
+        }
+
+        if (pipe.x + pipe.width < 0) {
+          pipes.splice(i, 1);
+          score++;
+        }
+      }
+    }
+
+    function drawCoins() {
+      ctx.fillStyle = "gold";
+      for (let coin of coins) {
+        ctx.beginPath();
+        ctx.arc(coin.x, coin.y, 8, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+
+    function updateCoins() {
+      if (frame % 200 === 0) {
+        coins.push({ x: canvas.width, y: Math.random() * (canvas.height - 50) + 20 });
+      }
+
+      for (let i = coins.length - 1; i >= 0; i--) {
+        let coin = coins[i];
+        coin.x -= 2;
+
+        if (bird.x < coin.x + 8 &&
+            bird.x + bird.width > coin.x - 8 &&
+            bird.y < coin.y + 8 &&
+            bird.y + bird.height > coin.y - 8) {
+          score += 5;
+          coins.splice(i, 1);
+        }
+
+        if (coin.x < 0) coins.splice(i, 1);
+      }
+    }
+
+    function drawPowerUps() {
+      ctx.fillStyle = "purple";
+      for (let p of powerUps) {
+        ctx.fillRect(p.x, p.y, 15, 15);
+      }
+    }
+
+    function updatePowerUps() {
+      if (frame % 500 === 0) {
+        powerUps.push({ x: canvas.width, y: Math.random() * (canvas.height - 30) });
+      }
+
+      for (let i = powerUps.length - 1; i >= 0; i--) {
+        let p = powerUps[i];
+        p.x -= 2;
+
+        if (bird.x < p.x + 15 &&
+            bird.x + bird.width > p.x &&
+            bird.y < p.y + 15 &&
+            bird.y + bird.height > p.y) {
+          bird.shield = true;
+          powerUps.splice(i, 1);
+        }
+
+        if (p.x < 0) powerUps.splice(i, 1);
+      }
+    }
+
+    function drawScore() {
+      ctx.fillStyle = "black";
+      ctx.font = "20px Arial";
+      ctx.fillText("Score: " + score, 10, 20);
+      ctx.fillText("High: " + highScore, 300, 20);
+    }
+
+    function drawStartScreen() {
+      ctx.fillStyle = "black";
+      ctx.font = "30px Arial";
+      ctx.fillText("Flappy Bird+", 120, 200);
+      ctx.font = "18px Arial";
+      ctx.fillText("Press SPACE to Start", 120, 250);
+    }
+
+    function drawGameOver() {
+      ctx.fillStyle = "red";
+      ctx.font = "30px Arial";
+      ctx.fillText("Game Over", 130, 220);
+      ctx.font = "18px Arial";
+      ctx.fillText("Press SPACE to Restart", 110, 260);
+    }
+
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (gameState === "start") {
+        drawStartScreen();
+      } else if (gameState === "play") {
+        drawBird();
+        drawPipes();
+        drawCoins();
+        drawPowerUps();
+        drawScore();
+
+        updateBird();
+        updatePipes();
+        updateCoins();
+        updatePowerUps();
+
+        frame++;
+      } else if (gameState === "gameover") {
+        drawGameOver();
+        drawScore();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        if (gameState === "start") {
+          resetGame();
+        } else if (gameState === "play") {
+          bird.velocity = bird.lift;
+        } else if (gameState === "gameover") {
+          resetGame();
+        }
+      }
+    });
+
+    gameLoop();
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  background: #007BFF;
+  color: white;
+  padding: 1rem;
+  border-bottom: 5px solid #0056b3;
+}
+
+.game-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  padding: 2rem;
+}
+
+.game-card {
+  display: block;
+  background: white;
+  padding: 2rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  text-decoration: none;
+  color: #333;
+  font-size: 1.2rem;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.game-card:hover {
+  background: #007BFF;
+  color: white;
+  transform: scale(1.05);
+}

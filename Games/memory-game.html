@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Memory Game</title>
+<style>
+  body { text-align:center; font-family:Arial; }
+  .grid {
+    display:grid; grid-template-columns:repeat(10,60px);
+    gap:10px; justify-content:center; margin-top:20px;
+  }
+  .card {
+    width:60px; height:80px; background:#333; color:white;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; cursor:pointer; border-radius:5px;
+  }
+  .matched { background:green; cursor:default; }
+</style>
+</head>
+<body>
+<h1>🃏 Memory Game</h1>
+<p id="status">Find all 20 pairs!</p>
+<div class="grid"></div>
+
+<script>
+const grid=document.querySelector('.grid');
+let symbols=[],cards=[],flipped=[],matched=0;
+
+function init(){
+  grid.innerHTML=""; matched=0; flipped=[];
+  const pool=[];
+  for(let i=1;i<=20;i++){ pool.push(i,i); } // 20 pairs
+  symbols=pool.sort(()=>Math.random()-0.5);
+  for(let i=0;i<symbols.length;i++){
+    let div=document.createElement('div');
+    div.className='card';
+    div.dataset.index=i;
+    div.addEventListener('click',()=>flip(div));
+    grid.appendChild(div);
+  }
+}
+
+function flip(card){
+  const idx=card.dataset.index;
+  if(flipped.length<2 && !card.textContent && !card.classList.contains('matched')){
+    card.textContent=symbols[idx];
+    flipped.push(card);
+    if(flipped.length===2){
+      setTimeout(check,800);
+    }
+  }
+}
+
+function check(){
+  const[a,b]=flipped;
+  if(symbols[a.dataset.index]===symbols[b.dataset.index]){
+    a.classList.add('matched'); b.classList.add('matched');
+    matched++;
+    if(matched===20){
+      document.getElementById('status').textContent="🎉 You found all pairs!";
+    }
+  } else {
+    a.textContent=""; b.textContent="";
+  }
+  flipped=[];
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rock Paper Scissors</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+  h1 { margin-bottom: 20px; }
+  .choices { display: flex; justify-content: center; gap: 20px; margin: 20px; }
+  .choice {
+    font-size: 40px; cursor: pointer; padding: 15px; border: 2px solid #333;
+    border-radius: 10px; transition: transform 0.2s;
+  }
+  .choice:hover { transform: scale(1.2); background: #f1f1f1; }
+  .result { margin-top: 20px; font-size: 24px; font-weight: bold; }
+  .visuals { display: flex; justify-content: center; gap: 50px; margin-top: 30px; }
+  .player, .computer { text-align: center; }
+  .emoji { font-size: 60px; }
+</style>
+</head>
+<body>
+  <h1>✊✋✌ Rock Paper Scissors</h1>
+  <div class="choices">
+    <div class="choice" onclick="play('rock')">✊ Rock</div>
+    <div class="choice" onclick="play('paper')">✋ Paper</div>
+    <div class="choice" onclick="play('scissors')">✌ Scissors</div>
+  </div>
+
+  <div class="visuals">
+    <div class="player">
+      <h3>You</h3>
+      <div id="playerChoice" class="emoji">❓</div>
+    </div>
+    <div class="computer">
+      <h3>Computer</h3>
+      <div id="computerChoice" class="emoji">❓</div>
+    </div>
+  </div>
+
+  <p class="result" id="result">Make your move!</p>
+
+<script>
+const emojis = { rock: "✊", paper: "✋", scissors: "✌" };
+
+function play(playerChoice) {
+  const options = ["rock", "paper", "scissors"];
+  const computerChoice = options[Math.floor(Math.random() * 3)];
+
+  // Show both choices
+  document.getElementById("playerChoice").textContent = emojis[playerChoice];
+  document.getElementById("computerChoice").textContent = emojis[computerChoice];
+
+  // Decide winner
+  let result = "";
+  if (playerChoice === computerChoice) {
+    result = "🤝 It's a Tie!";
+  } else if (
+    (playerChoice === "rock" && computerChoice === "scissors") ||
+    (playerChoice === "paper" && computerChoice === "rock") ||
+    (playerChoice === "scissors" && computerChoice === "paper")
+  ) {
+    result = "🎉 You Win!";
+  } else {
+    result = "💻 Computer Wins!";
+  }
+
+  document.getElementById("result").textContent = result;
+}
+</script>
+</body>
+</html>

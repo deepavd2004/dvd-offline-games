@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Games Hub</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      text-align: center;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    h1 {
+      margin-bottom: 20px;
+      font-size: 28px;
+      color: #333;
+    }
+    .games {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+    a {
+      display: block;
+      padding: 15px;
+      background: #007BFF;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    a:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎮 Offline Games Hub</h1>
+    <div class="games">
+      <a href="games/snake.html">🐍 Snake</a>
+      <a href="games/rps.html">✊✋✌ Rock Paper Scissors</a>
+      <a href="games/tic-tac-toe.html">❌⭕ Tic Tac Toe</a>
+      <a href="games/memory-game.html">🃏 Memory Game (40 cards)</a>
+      <a href="games/flappy.html">🐤 Flappy Bird</a>
+    </div>
+  </div>
+</body>
+</html>
